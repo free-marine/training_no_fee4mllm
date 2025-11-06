@@ -84,7 +84,7 @@ class ExperienceUpdater:
                 # only for those partially correct
                 scores = [each["reward"] for each in rollouts]
                 avg_score = sum(scores) / len(scores)
-                if avg_score > 0 and avg_score < 1:
+                if avg_score < 1:
                     all_rollouts_to_process.extend(rollouts)
             else:
                 all_rollouts_to_process.extend(rollouts)
@@ -99,7 +99,8 @@ class ExperienceUpdater:
                     ) if given_ground_truth else
                     SINGLE_ROLLOUT_SUMMARY_NO_GT_TEMPLATE.format(
                         trajectory=cur["trajectories"][0]["trajectory"]
-                    )
+                    ),
+                    image=cur["image"] if "image" in cur else None
                 )
                 return {"trajectory_summary": response, **cur}
             except Exception as e:

@@ -7,7 +7,7 @@ def verify_func(sample: dict, ground_truth: str, timeout_score: float = 0) -> fl
     model_output = sample["response"]
     verify_func = math_metric(
         gold_extraction_target=(LatexExtractionConfig(),),
-        pred_extraction_target=(ExprExtractionConfig(), LatexExtractionConfig()),
+        pred_extraction_target=(LatexExtractionConfig(), ExprExtractionConfig()),
     )
     ret_score = 0.0
 

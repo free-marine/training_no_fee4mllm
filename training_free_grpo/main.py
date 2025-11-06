@@ -78,13 +78,17 @@ async def rollout_dataset(
             try:
                 if worker_agent is None:
                     llm = LLM()
-                    coro = asyncio.to_thread(llm.chat, sample["prompt"], temperature=temperature, max_tokens=max_tokens)
-                    res = await asyncio.wait_for(coro, timeout=task_timeout)                    
+                    coro = asyncio.to_thread(llm.chat, sample["prompt"], temperature=temperature, max_tokens=max_tokens, image=sample["image"] if "image" in sample else None, demand_message = True)
+                    res, messages = await asyncio.wait_for(coro, timeout=task_timeout)
+                    messages[0]["content"] = [
+                        i for i in messages[0]["content"] if i.get("type") != "image_url"
+                    ]
+
                     res = TaskRecorder(
                             final_output=res,
                             trajectories=[{
                                 "trajectory": [
-                                    {"role": "user", "content": sample["prompt"]},
+                                    messages[0],
                                     {"role": "assistant", "content": res}
                                 ]
                             }],
